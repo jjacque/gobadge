@@ -44,6 +44,7 @@ type markupRenderer interface {
 
 var renderers = map[string]markupRenderer{
 	"markdown": markdownRenderer{},
+	"rst":      rstRenderer{},
 }
 
 var formatByExtension = map[string]string{
@@ -51,6 +52,7 @@ var formatByExtension = map[string]string{
 	".markdown": "markdown",
 	".mdown":    "markdown",
 	".mkdn":     "markdown",
+	".rst":      "rst",
 }
 
 func resolveRenderer(target string, requestedFormat string) (markupRenderer, error) {
@@ -89,4 +91,36 @@ func updateMarkup(target string, coverage string, label string, color string, li
 	}
 
 	return nil
+}
+
+// insertBlockAfterLines inserts block after lines[:after], separated by blank
+// lines and collapsing blank lines that directly followed the insertion point.
+func insertBlockAfterLines(lines []string, after int, block string) string {
+	before := strings.Join(lines[:after], "\n")
+	rest := lines[after:]
+	for len(rest) > 0 && strings.TrimSpace(rest[0]) == "" {
+		rest = rest[1:]
+	}
+
+	var out strings.Builder
+	out.WriteString(before)
+	if before != "" {
+		out.WriteString("\n\n")
+	}
+	out.WriteString(block)
+	if len(rest) > 0 {
+		out.WriteString("\n\n")
+		out.WriteString(strings.Join(rest, "\n"))
+	} else {
+		out.WriteString("\n")
+	}
+	return out.String()
+}
+
+// prependBlock inserts block at the top of content, separated by a blank line.
+func prependBlock(content string, block string) string {
+	if strings.TrimSpace(content) == "" {
+		return block + "\n"
+	}
+	return block + "\n\n" + content
 }

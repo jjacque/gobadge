@@ -1,0 +1,67 @@
+package main
+
+import (
+	"regexp"
+	"strings"
+)
+
+type rstRenderer struct{}
+
+func (rstRenderer) RenderBadge(b badge) string {
+	rendered := ".. image:: " + b.url + "\n   :alt: " + b.label
+	if b.link != "" {
+		rendered += "\n   :target: " + b.link
+	}
+	return rendered
+}
+
+func (rstRenderer) UpdateBadge(content string, label string, renderedBadge string) (string, bool) {
+	re := regexp.MustCompile(`(?m)^\.\. image:: ` +
+		badgeURLPrefixRegexp(label) + `[^\s]+` +
+		`(?:[ \t]*\r?\n[ \t]+:[^\r\n]+)*`)
+	if re.MatchString(content) {
+		return re.ReplaceAllLiteralString(content, renderedBadge), true
+	}
+	return content, false
+}
+
+func (rstRenderer) InsertBadge(content string, renderedBadge string) string {
+	lines := strings.Split(content, "\n")
+	if end, ok := rstTitleEnd(lines); ok {
+		return insertBlockAfterLines(lines, end, renderedBadge)
+	}
+	return prependBlock(content, renderedBadge)
+}
+
+// rstTitleEnd returns the index of the line after an underlined document
+// title, if the document starts with one.
+func rstTitleEnd(lines []string) (int, bool) {
+	i := 0
+	for i < len(lines) && strings.TrimSpace(lines[i]) == "" {
+		i++
+	}
+	if i+1 >= len(lines) || strings.TrimSpace(lines[i]) == "" {
+		return 0, false
+	}
+	if !isRSTAdornment(lines[i+1]) {
+		return 0, false
+	}
+	return i + 2, true
+}
+
+func isRSTAdornment(line string) bool {
+	s := strings.TrimSpace(line)
+	if s == "" {
+		return false
+	}
+	const rstAdornmentChars = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+	if !strings.ContainsRune(rstAdornmentChars, rune(s[0])) {
+		return false
+	}
+	for i := 1; i < len(s); i++ {
+		if s[i] != s[0] {
+			return false
+		}
+	}
+	return true
+}
