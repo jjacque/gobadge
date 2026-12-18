@@ -3,7 +3,7 @@
 
 #### 👆 Easily create and insert coverage badge (or any other badge) in your readme with go
 
-Using [https://shields.io](https://shields.io), the executable will generate a coverage badge based on the coverage output. The badge will be inserted on the second line of the readme if it doesn't exist, and will be updated if already present.
+Using [https://shields.io](https://shields.io), the executable will generate a coverage badge based on the coverage output. The badge will be inserted near the top of the target file if it doesn't exist, and will be updated if already present.
 
 ## How to use
 Install the executable
@@ -28,6 +28,17 @@ Then run the executable
 gobadge -filename=coverage.out
 ```
 
+## Supported formats
+
+The format is detected from the target file extension unless overridden with `-format`.
+
+|Format       |Extensions                    |`-format` value|Badge syntax|
+|-------------|------------------------------|---------------|------------|
+|Markdown     |`.md`, `.markdown`, `.mdown`, `.mkdn`|`markdown`|`![label](url)`|
+|reStructuredText|`.rst`                    |`rst`          |`.. image:: url` directive|
+|AsciiDoc     |`.asciidoc`, `.adoc`, `.asc`  |`asciidoc`     |`image::url[label]`|
+|Org          |`.org`                        |`org`          |`[[url.svg]]` image link|
+
 ## Flags
 |Flag                          |Default   |Description|
 |------------------------------|----------|-----------|
@@ -39,6 +50,7 @@ gobadge -filename=coverage.out
 |color                         |          |Force a color for the badge|
 |target                        |README.md |Where to insert the badge|
 |link                          |          |Optional URL when you click the badge|
+|format                        |auto      |Markup format: auto, markdown, rst, asciidoc, org|
 
 ## Examples
 ```
@@ -47,6 +59,9 @@ gobadge -text="Go Coverage" -value=55.6% -color=blue -target=OTHER_README.md
 gobadge -yellow=60 -green=80
 gobadge -color=ff69b4
 gobadge -link=https://github.com/project/repo/actions/workflows/test.yml
+gobadge -filename=coverage.out -target=README.rst
+gobadge -filename=coverage.out -target=README.adoc -link=https://example.com
+gobadge -filename=coverage.out -target=DOCS.txt -format=org
 ```
 
 ## TODO
