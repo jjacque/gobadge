@@ -5,9 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"net/url"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 )
@@ -23,6 +21,7 @@ type Params struct {
 	color     string
 	value     string
 	link      string
+	format    string
 }
 
 func main() {
@@ -34,6 +33,7 @@ func main() {
 	target := flag.String("target", "README.md", "Target file")
 	value := flag.String("value", "", "Text on the right side of the badge")
 	link := flag.String("link", "", "Link the badge goes to")
+	format := flag.String("format", "auto", "Markup format: auto, markdown")
 
 	flag.Parse()
 
@@ -43,6 +43,7 @@ func main() {
 		*color,
 		*value,
 		*link,
+		*format,
 	}
 
 	err := generateBadge(*source, *target, params)
@@ -65,8 +66,13 @@ func generateBadge(source string, target string, params *Params) error {
 		return err
 	}
 
+	renderer, err := resolveRenderer(target, params.format)
+	if err != nil {
+		return err
+	}
+
 	badgeColor := setColor(coverage, params.threshold.yellow, params.threshold.green, params.color)
-	err = updateReadme(target, coverage, params.label, badgeColor, params.link)
+	err = updateMarkup(target, coverage, params.label, badgeColor, params.link, renderer)
 	if err != nil {
 		return err
 	}
@@ -115,54 +121,5 @@ func retrieveTotalCoverage(filename string) (string, error) {
 }
 
 func updateReadme(target string, coverage string, label string, color string, link string) error {
-	encodedLabel := url.QueryEscape(label)
-	encodedCoverage := url.QueryEscape(coverage)
-
-	input, err := os.ReadFile(target)
-	if err != nil {
-		fmt.Println("\033[1;31mGoBadge: Error while reading the target file\033[0m")
-		return err
-	}
-
-	// Possible regex exprs with and without link
-	badgeURL := fmt.Sprintf(`https://img\.shields\.io/badge/%s-[^)]*`, regexp.QuoteMeta(encodedLabel))
-	escapedLabel := regexp.QuoteMeta(label)
-	badgeRegexes := []*regexp.Regexp{
-		regexp.MustCompile(fmt.Sprintf(`\[!\[%s\]\(%s\)\]\([^)]*\)`, escapedLabel, badgeURL)),
-		regexp.MustCompile(fmt.Sprintf(`!\[%s\]\(%s\)`, escapedLabel, badgeURL)),
-	}
-
-	newBadge := "![" + label + "](https://img.shields.io/badge/" + encodedLabel + "-" + encodedCoverage + "-" + color + ")"
-	if link != "" {
-		newBadge = "[![" + label + "](https://img.shields.io/badge/" + encodedLabel + "-" + encodedCoverage + "-" + color + ")](" + link + ")"
-	}
-
-	// Check if badge is already in README. If matches, replace it with new badge
-	var output string
-	found := false
-	for _, re := range badgeRegexes {
-		if re.MatchString(string(input)) {
-			output = re.ReplaceAllString(string(input), newBadge)
-			found = true
-			break
-		}
-	}
-
-	// If no matches found for regex exprs, it means there is no badge in README
-	// If badge not found, insert the badge on line 2 (right after the title)
-	if !found {
-		lines := strings.Split(string(input), "\n")
-		lines = append(lines, "")
-		copy(lines[2:], lines[1:])
-		lines[1] = newBadge
-		output = strings.Join(lines, "\n")
-	}
-
-	err = os.WriteFile(target, []byte(output), 0644)
-	if err != nil {
-		fmt.Println("\033[1;31mGoBadge: Error while updating the target file\033[0m")
-		return err
-	}
-
-	return nil
+	return updateMarkup(target, coverage, label, color, link, markdownRenderer{})
 }
