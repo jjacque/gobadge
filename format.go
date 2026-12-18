@@ -48,6 +48,7 @@ var renderers = map[string]markupRenderer{
 	"asciidoc": asciidocRenderer{},
 	"adoc":     asciidocRenderer{},
 	"asc":      asciidocRenderer{},
+	"org":      orgRenderer{},
 }
 
 var formatByExtension = map[string]string{
@@ -59,6 +60,7 @@ var formatByExtension = map[string]string{
 	".asciidoc": "asciidoc",
 	".adoc":     "asciidoc",
 	".asc":      "asciidoc",
+	".org":      "org",
 }
 
 func resolveRenderer(target string, requestedFormat string) (markupRenderer, error) {
