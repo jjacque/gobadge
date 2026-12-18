@@ -106,6 +106,9 @@ func retrieveTotalCoverage(filename string) (string, error) {
 		return "", err
 	}
 	words := strings.Fields(string(b))
+	if len(words) == 0 {
+		return "", fmt.Errorf("no coverage data found in %s", filename)
+	}
 	last := words[len(words)-1]
 
 	return last, nil
@@ -122,11 +125,11 @@ func updateReadme(target string, coverage string, label string, color string, li
 	}
 
 	// Possible regex exprs with and without link
-	// Playground: https://goplay.tools/snippet/GWvkx43QndT
-	baseRegex := fmt.Sprintf(`\[%s\]\(https:\/\/img\.shields\.io\/badge\/(\w+)`, regexp.QuoteMeta(label))
+	badgeURL := fmt.Sprintf(`https://img\.shields\.io/badge/%s-[^)]*`, regexp.QuoteMeta(encodedLabel))
+	escapedLabel := regexp.QuoteMeta(label)
 	badgeRegexes := []*regexp.Regexp{
-		regexp.MustCompile(fmt.Sprintf(`\[!%s-([\d\.%%]+)-(\w+)\)\]\((.*)\)`, baseRegex)),
-		regexp.MustCompile(fmt.Sprintf(`!%s-([\d\.%%]+)-(\w+)\)`, baseRegex)),
+		regexp.MustCompile(fmt.Sprintf(`\[!\[%s\]\(%s\)\]\([^)]*\)`, escapedLabel, badgeURL)),
+		regexp.MustCompile(fmt.Sprintf(`!\[%s\]\(%s\)`, escapedLabel, badgeURL)),
 	}
 
 	newBadge := "![" + label + "](https://img.shields.io/badge/" + encodedLabel + "-" + encodedCoverage + "-" + color + ")"

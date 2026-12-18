@@ -103,6 +103,13 @@ func TestRetrieveCoverage(t *testing.T) {
 	coverage, err = retrieveTotalCoverage("test2.txt")
 	assert.Equal(t, "open test2.txt: no such file or directory", err.Error())
 	assert.Equal(t, "", coverage)
+
+	// empty coverage file should return an error instead of panicking
+	createFile("test.txt", " \n\t ")
+	coverage, err = retrieveTotalCoverage("test.txt")
+	assert.Error(t, err)
+	assert.Equal(t, "", coverage)
+	deleteFile("test.txt")
 }
 
 func TestUpdateReadme(t *testing.T) {
@@ -137,4 +144,18 @@ func TestUpdateReadme(t *testing.T) {
 
 	err = updateReadme("unknown.md", "50.01%", "Coverage", "green", "")
 	assert.Equal(t, "open unknown.md: no such file or directory", err.Error())
+
+	// Update badge whose label contains spaces (encoded in URL)
+	createFile(target, "## A Title\n![Go Coverage](https://img.shields.io/badge/Go+Coverage-50.01%25-green)\nA description\n")
+	err = updateReadme(target, "60.02%", "Go Coverage", "yellow", "")
+	assert.Equal(t, nil, err)
+	validateFileContent(t, target, "## A Title\n![Go Coverage](https://img.shields.io/badge/Go+Coverage-60.02%25-yellow)\nA description\n")
+	deleteFile(target)
+
+	// Update linked badge whose value is not a percentage
+	createFile(target, "## A Title\n[![Build](https://img.shields.io/badge/Build-passing-brightgreen)](https://www.cnn.com)\n")
+	err = updateReadme(target, "failing", "Build", "red", "https://www.cnn.com")
+	assert.Equal(t, nil, err)
+	validateFileContent(t, target, "## A Title\n[![Build](https://img.shields.io/badge/Build-failing-red)](https://www.cnn.com)\n")
+	deleteFile(target)
 }
