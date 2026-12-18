@@ -1,0 +1,59 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
+
+func TestAsciiDocRenderBadge(t *testing.T) {
+	renderer := asciidocRenderer{}
+	b := newBadge("Coverage", "42.5%", "yellow", "")
+	assert.Equal(t,
+		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[Coverage]",
+		renderer.RenderBadge(b))
+
+	b = newBadge("Coverage", "42.5%", "yellow", "https://example.com")
+	assert.Equal(t,
+		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[Coverage,link=https://example.com]",
+		renderer.RenderBadge(b))
+}
+
+func TestAsciiDocInsertBadge(t *testing.T) {
+	renderer := asciidocRenderer{}
+
+	got := renderer.InsertBadge("= My Project\n\nDescription\n", "BADGE")
+	assert.Equal(t, "= My Project\n\nBADGE\n\nDescription\n", got)
+
+	got = renderer.InsertBadge("= My Project\nJohn Doe\n:toc:\n\nDescription\n", "BADGE")
+	assert.Equal(t, "= My Project\nJohn Doe\n:toc:\n\nBADGE\n\nDescription\n", got)
+
+	got = renderer.InsertBadge("Just text\n", "BADGE")
+	assert.Equal(t, "BADGE\n\nJust text\n", got)
+}
+
+func TestAsciiDocUpdateBadge(t *testing.T) {
+	renderer := asciidocRenderer{}
+	content := "= My Project\n\n" +
+		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[Coverage,link=https://example.com]\n\n" +
+		"Description\n"
+	rendered := renderer.RenderBadge(newBadge("Coverage", "80%", "brightgreen", ""))
+
+	got, found := renderer.UpdateBadge(content, "Coverage", rendered)
+	assert.True(t, found)
+	assert.Equal(t, "= My Project\n\n"+
+		"image::https://img.shields.io/badge/Coverage-80%25-brightgreen[Coverage]\n\n"+
+		"Description\n", got)
+}
+
+func TestAsciiDocGenerateBadge(t *testing.T) {
+	target := "test.adoc"
+	createFile(target, "= My Project\n\nDescription\n")
+	err := generateBadge("unknown.out", target, &Params{"Coverage", Threshold{50, 70}, "", "75%", "", "auto"})
+	assert.NoError(t, err)
+	validateFileContent(t, target,
+		"= My Project\n\n"+
+			"image::https://img.shields.io/badge/Coverage-75%25-brightgreen[Coverage]\n\n"+
+			"Description\n")
+	deleteFile(target)
+}
