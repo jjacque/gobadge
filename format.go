@@ -45,6 +45,9 @@ type markupRenderer interface {
 var renderers = map[string]markupRenderer{
 	"markdown": markdownRenderer{},
 	"rst":      rstRenderer{},
+	"asciidoc": asciidocRenderer{},
+	"adoc":     asciidocRenderer{},
+	"asc":      asciidocRenderer{},
 }
 
 var formatByExtension = map[string]string{
@@ -53,6 +56,9 @@ var formatByExtension = map[string]string{
 	".mdown":    "markdown",
 	".mkdn":     "markdown",
 	".rst":      "rst",
+	".asciidoc": "asciidoc",
+	".adoc":     "asciidoc",
+	".asc":      "asciidoc",
 }
 
 func resolveRenderer(target string, requestedFormat string) (markupRenderer, error) {
