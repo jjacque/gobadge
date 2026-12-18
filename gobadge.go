@@ -33,7 +33,7 @@ func main() {
 	target := flag.String("target", "README.md", "Target file")
 	value := flag.String("value", "", "Text on the right side of the badge")
 	link := flag.String("link", "", "Link the badge goes to")
-	format := flag.String("format", "auto", "Markup format: auto, markdown, rst, asciidoc")
+	format := flag.String("format", "auto", "Markup format: auto, markdown, rst, asciidoc, org")
 
 	flag.Parse()
 
