@@ -21,9 +21,14 @@ func quoteAsciiDocAttrValue(value string) string {
 	return `"` + value + `"`
 }
 
+func escapeAsciiDocAttrValue(value string) string {
+	value = strings.ReplaceAll(value, `\`, `\\`)
+	return strings.ReplaceAll(value, `"`, `\"`)
+}
+
 func (asciidocRenderer) UpdateBadge(content string, label string, renderedBadge string) (string, bool) {
-	re := regexp.MustCompile(`(?m)^image::` +
-		badgeURLPrefixRegexp(label) + `[^\s\[]+\[[^\]]*\]`)
+	re := regexp.MustCompile(`(?m)^image::https://img\.shields\.io/badge/[^\s\[]+\["` +
+		regexp.QuoteMeta(escapeAsciiDocAttrValue(label)) + `"(?:,[^\]]*)?\]`)
 	if re.MatchString(content) {
 		return re.ReplaceAllLiteralString(content, renderedBadge), true
 	}

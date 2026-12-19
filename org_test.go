@@ -17,6 +17,12 @@ func TestOrgRenderBadge(t *testing.T) {
 	assert.Equal(t,
 		"[[https://example.com][https://img.shields.io/badge/Coverage-42.5%25-yellow.svg]]",
 		renderer.RenderBadge(b))
+
+	// Literal dashes in the label are doubled so the separator stays unambiguous.
+	b = newBadge("Coverage-Integration", "42.5%", "yellow", "")
+	assert.Equal(t,
+		"[[https://img.shields.io/badge/Coverage--Integration-42.5%25-yellow.svg]]",
+		renderer.RenderBadge(b))
 }
 
 func TestOrgInsertBadge(t *testing.T) {
@@ -51,6 +57,22 @@ func TestOrgUpdateBadge(t *testing.T) {
 	assert.True(t, found)
 	assert.Equal(t, "#+TITLE: My Project\n\n"+
 		"[[https://example.com][https://img.shields.io/badge/Coverage-42.5%25-yellow.svg]]\n\n"+
+		"Description\n", got)
+
+	// A badge with a longer label must not match.
+	content = "#+TITLE: My Project\n\n" +
+		"[[https://img.shields.io/badge/Coverage--Integration-42.5%25-yellow.svg]]\n\n" +
+		"Description\n"
+	got, found = renderer.UpdateBadge(content, "Coverage", rendered)
+	assert.False(t, found)
+	assert.Equal(t, content, got)
+
+	// A hyphenated label matches its own badge.
+	rendered = renderer.RenderBadge(newBadge("Coverage-Integration", "80%", "brightgreen", ""))
+	got, found = renderer.UpdateBadge(content, "Coverage-Integration", rendered)
+	assert.True(t, found)
+	assert.Equal(t, "#+TITLE: My Project\n\n"+
+		"[[https://img.shields.io/badge/Coverage--Integration-80%25-brightgreen.svg]]\n\n"+
 		"Description\n", got)
 }
 

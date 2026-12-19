@@ -24,15 +24,22 @@ func newBadge(label string, coverage string, color string, link string) badge {
 		color:    color,
 		link:     link,
 		url: "https://img.shields.io/badge/" +
-			url.QueryEscape(label) + "-" +
-			url.QueryEscape(coverage) + "-" + color,
+			encodeBadgePart(label) + "-" +
+			encodeBadgePart(coverage) + "-" + color,
 	}
+}
+
+// encodeBadgePart escapes a shields.io static badge path component so the
+// dash separator between label, value and color stays unambiguous. Shields
+// uses doubled dashes for a literal dash.
+func encodeBadgePart(value string) string {
+	return url.QueryEscape(strings.ReplaceAll(value, "-", "--"))
 }
 
 // badgeURLPrefixRegexp matches the start of a shields.io static badge URL for
 // the given label, up to the separator before its value.
 func badgeURLPrefixRegexp(label string) string {
-	return regexp.QuoteMeta("https://img.shields.io/badge/" + url.QueryEscape(label) + "-")
+	return regexp.QuoteMeta("https://img.shields.io/badge/" + encodeBadgePart(label) + "-")
 }
 
 // markupRenderer knows how to embed and update a badge in one markup format.
