@@ -40,6 +40,13 @@ func TestOrgInsertBadge(t *testing.T) {
 	got = renderer.InsertBadge("# comment\n#+TITLE: My Project\n#+AUTHOR: Jane\n\nDescription\n", "BADGE")
 	assert.Equal(t, "# comment\n#+TITLE: My Project\n#+AUTHOR: Jane\n\nBADGE\n\nDescription\n", got)
 
+	// Comments and blank lines between keywords stay inside the header block.
+	got = renderer.InsertBadge("#+TITLE: My Project\n# comment\n#+AUTHOR: Jane\n\nDescription\n", "BADGE")
+	assert.Equal(t, "#+TITLE: My Project\n# comment\n#+AUTHOR: Jane\n\nBADGE\n\nDescription\n", got)
+
+	got = renderer.InsertBadge("#+TITLE: My Project\n\n#+AUTHOR: Jane\n\nDescription\n", "BADGE")
+	assert.Equal(t, "#+TITLE: My Project\n\n#+AUTHOR: Jane\n\nBADGE\n\nDescription\n", got)
+
 	got = renderer.InsertBadge("Just text\n", "BADGE")
 	assert.Equal(t, "BADGE\n\nJust text\n", got)
 }
