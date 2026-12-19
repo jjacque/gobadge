@@ -80,6 +80,17 @@ func TestOrgUpdateBadge(t *testing.T) {
 	assert.Equal(t, "#+TITLE: My Project\n\n"+
 		"[[https://img.shields.io/badge/Coverage--Integration-80%25-brightgreen.svg]]\n\n"+
 		"Description\n", got)
+
+	// A value beginning with a literal dash matches its own badge.
+	content = "#+TITLE: My Project\n\n" +
+		"[[https://img.shields.io/badge/Coverage---1-yellow.svg]]\n\n" +
+		"Description\n"
+	rendered = renderer.RenderBadge(newBadge("Coverage", "-1", "red", ""))
+	got, found = renderer.UpdateBadge(content, "Coverage", rendered)
+	assert.True(t, found)
+	assert.Equal(t, "#+TITLE: My Project\n\n"+
+		"[[https://img.shields.io/badge/Coverage---1-red.svg]]\n\n"+
+		"Description\n", got)
 }
 
 func TestOrgGenerateBadge(t *testing.T) {

@@ -42,6 +42,12 @@ func badgeURLPrefixRegexp(label string) string {
 	return regexp.QuoteMeta("https://img.shields.io/badge/" + encodeBadgePart(label) + "-")
 }
 
+// badgeURLRegexp matches a complete shields.io static badge URL for the given
+// label, honoring doubled dashes in the value and the separator before color.
+func badgeURLRegexp(label string) string {
+	return badgeURLPrefixRegexp(label) + `(?:--|[^-\s)\]])+-\w+`
+}
+
 // markupRenderer knows how to embed and update a badge in one markup format.
 type markupRenderer interface {
 	RenderBadge(b badge) string
