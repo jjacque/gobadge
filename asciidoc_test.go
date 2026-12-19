@@ -34,6 +34,10 @@ func TestAsciiDocInsertBadge(t *testing.T) {
 	got = renderer.InsertBadge("= My Project\nJohn Doe\n:toc:\n\nDescription\n", "BADGE")
 	assert.Equal(t, "= My Project\nJohn Doe\n:toc:\n\nBADGE\n\nDescription\n", got)
 
+	// Line comments may appear inside the document header.
+	got = renderer.InsertBadge("= My Project\n// comment\nJohn Doe\n\nDescription\n", "BADGE")
+	assert.Equal(t, "= My Project\n// comment\nJohn Doe\n\nBADGE\n\nDescription\n", got)
+
 	got = renderer.InsertBadge("Just text\n", "BADGE")
 	assert.Equal(t, "BADGE\n\nJust text\n", got)
 }

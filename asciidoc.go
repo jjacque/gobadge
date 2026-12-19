@@ -52,7 +52,7 @@ func asciidocHeaderEnd(lines []string) (int, bool) {
 	j := i + 1
 	for j < len(lines) && strings.TrimSpace(lines[j]) != "" {
 		trimmed := strings.TrimSpace(lines[j])
-		if strings.HasPrefix(trimmed, "=") || strings.HasPrefix(trimmed, "//") {
+		if strings.HasPrefix(trimmed, "=") {
 			break
 		}
 		j++
