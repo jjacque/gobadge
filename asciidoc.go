@@ -8,11 +8,17 @@ import (
 type asciidocRenderer struct{}
 
 func (asciidocRenderer) RenderBadge(b badge) string {
-	attributes := b.label
+	attributes := quoteAsciiDocAttrValue(b.label)
 	if b.link != "" {
-		attributes += ",link=" + b.link
+		attributes += ",link=" + quoteAsciiDocAttrValue(b.link)
 	}
 	return "image::" + b.url + "[" + attributes + "]"
+}
+
+func quoteAsciiDocAttrValue(value string) string {
+	value = strings.ReplaceAll(value, `\`, `\\`)
+	value = strings.ReplaceAll(value, `"`, `\"`)
+	return `"` + value + `"`
 }
 
 func (asciidocRenderer) UpdateBadge(content string, label string, renderedBadge string) (string, bool) {
