@@ -39,6 +39,12 @@ The format is detected from the target file extension unless overridden with `-f
 |AsciiDoc     |`.asciidoc`, `.adoc`, `.asc`  |`asciidoc`     |`image::url[label]`|
 |Org          |`.org`                        |`org`          |`[[url.svg]]` image link|
 
+## Breaking change: badge URL encoding
+
+Literal dashes in the label or value are now encoded as `--` in shields.io badge URLs (for example `Coverage-Integration` becomes `Coverage--Integration`). This keeps the label, value and color boundaries unambiguous.
+
+Badges created by older versions with a single dash in the label or value use the old encoding and will not be matched when updating. Remove the old badge once or recreate it after upgrading.
+
 ## Flags
 |Flag                          |Default   |Description|
 |------------------------------|----------|-----------|
