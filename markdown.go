@@ -17,7 +17,7 @@ func (markdownRenderer) RenderBadge(b badge) string {
 
 func (markdownRenderer) UpdateBadge(content string, label string, renderedBadge string) (string, bool) {
 	escapedLabel := regexp.QuoteMeta(label)
-	badgeURL := `https://img\.shields\.io/badge/[^)]*`
+	badgeURL := badgeURLPrefixRegexp(label) + `[^-][^)]*`
 	badgeRegexes := []*regexp.Regexp{
 		regexp.MustCompile(fmt.Sprintf(`\[!\[%s\]\(%s\)\]\([^)]*\)`, escapedLabel, badgeURL)),
 		regexp.MustCompile(fmt.Sprintf(`!\[%s\]\(%s\)`, escapedLabel, badgeURL)),
