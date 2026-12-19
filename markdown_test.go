@@ -32,6 +32,17 @@ func TestMarkdownUpdateBadgeRequiresMatchingLabel(t *testing.T) {
 	got, found = renderer.UpdateBadge(content, "Coverage", "NEW")
 	assert.True(t, found)
 	assert.Equal(t, "## A Title\nNEW\n", got)
+
+	// Shields.io query parameters on the badge URL are still matched.
+	content = "## A Title\n![Coverage](https://img.shields.io/badge/Coverage-42.5%25-yellow?style=flat&logo=go)\n"
+	got, found = renderer.UpdateBadge(content, "Coverage", "NEW")
+	assert.True(t, found)
+	assert.Equal(t, "## A Title\nNEW\n", got)
+
+	content = "## A Title\n[![Coverage](https://img.shields.io/badge/Coverage-42.5%25-yellow?style=flat)](https://example.com)\n"
+	got, found = renderer.UpdateBadge(content, "Coverage", "NEW")
+	assert.True(t, found)
+	assert.Equal(t, "## A Title\nNEW\n", got)
 }
 
 func TestMarkdownInsertBadge(t *testing.T) {
