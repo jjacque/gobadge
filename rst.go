@@ -33,13 +33,29 @@ func (rstRenderer) InsertBadge(content string, renderedBadge string) string {
 	return prependBlock(content, renderedBadge)
 }
 
-// rstTitleEnd returns the index of the line after an underlined document
-// title, if the document starts with one.
+// rstTitleEnd returns the index of the line after a document title, if the
+// document starts with one. Both overline-and-underline and underline-only
+// titles are recognized.
 func rstTitleEnd(lines []string) (int, bool) {
 	i := 0
 	for i < len(lines) && strings.TrimSpace(lines[i]) == "" {
 		i++
 	}
+	if i >= len(lines) {
+		return 0, false
+	}
+
+	// Overline, title, underline.
+	if i+2 < len(lines) && strings.TrimSpace(lines[i+1]) != "" {
+		overline := strings.TrimSpace(lines[i])
+		underline := strings.TrimSpace(lines[i+2])
+		if isRSTAdornment(overline) && isRSTAdornment(underline) &&
+			overline[0] == underline[0] {
+			return i + 3, true
+		}
+	}
+
+	// Title, underline.
 	if i+1 >= len(lines) || strings.TrimSpace(lines[i]) == "" {
 		return 0, false
 	}
