@@ -99,11 +99,14 @@ func updateMarkup(target string, coverage string, label string, color string, li
 		return err
 	}
 
+	lineEnding := detectLineEnding(string(input))
+	content := normalizeLineEndings(string(input))
 	renderedBadge := renderer.RenderBadge(newBadge(label, coverage, color, link))
-	output, found := renderer.UpdateBadge(string(input), label, renderedBadge)
+	output, found := renderer.UpdateBadge(content, label, renderedBadge)
 	if !found {
-		output = renderer.InsertBadge(string(input), renderedBadge)
+		output = renderer.InsertBadge(content, renderedBadge)
 	}
+	output = applyLineEnding(output, lineEnding)
 
 	err = os.WriteFile(target, []byte(output), 0644)
 	if err != nil {
@@ -112,6 +115,24 @@ func updateMarkup(target string, coverage string, label string, color string, li
 	}
 
 	return nil
+}
+
+func detectLineEnding(content string) string {
+	if i := strings.IndexByte(content, '\n'); i > 0 && content[i-1] == '\r' {
+		return "\r\n"
+	}
+	return "\n"
+}
+
+func normalizeLineEndings(content string) string {
+	return strings.ReplaceAll(content, "\r\n", "\n")
+}
+
+func applyLineEnding(content string, lineEnding string) string {
+	if lineEnding == "\n" {
+		return content
+	}
+	return strings.ReplaceAll(normalizeLineEndings(content), "\n", lineEnding)
 }
 
 // insertBlockAfterLines inserts block after lines[:after], separated by blank
