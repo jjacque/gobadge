@@ -38,16 +38,26 @@ func (orgRenderer) InsertBadge(content string, renderedBadge string) string {
 		i++
 	}
 	if i < len(lines) && orgHeaderKeyword.MatchString(lines[i]) {
-		j := i + 1
-		for j < len(lines) && orgHeaderKeyword.MatchString(lines[j]) {
-			j++
+		last := i + 1
+	scan:
+		for j := i + 1; j < len(lines); j++ {
+			switch {
+			case orgHeaderKeyword.MatchString(lines[j]):
+				last = j + 1
+			case isOrgComment(lines[j]):
+				last = j + 1
+			case strings.TrimSpace(lines[j]) == "":
+				// Blank lines may separate keywords in the header block.
+			default:
+				break scan
+			}
 		}
-		return insertBlockAfterLines(lines, j, renderedBadge)
+		return insertBlockAfterLines(lines, last, renderedBadge)
 	}
 	return prependBlock(content, renderedBadge)
 }
 
 func isOrgComment(line string) bool {
 	trimmed := strings.TrimSpace(line)
-	return trimmed == "#" || strings.HasPrefix(trimmed, "# ")
+	return trimmed == "#" || strings.HasPrefix(trimmed, "# ") || strings.HasPrefix(trimmed, "#\t")
 }
