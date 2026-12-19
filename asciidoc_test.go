@@ -38,6 +38,21 @@ func TestAsciiDocInsertBadge(t *testing.T) {
 	got = renderer.InsertBadge("= My Project\n// comment\nJohn Doe\n\nDescription\n", "BADGE")
 	assert.Equal(t, "= My Project\n// comment\nJohn Doe\n\nBADGE\n\nDescription\n", got)
 
+	// Leading comments and attributes before the title are part of the header.
+	got = renderer.InsertBadge("// leading comment\n= My Project\n\nDescription\n", "BADGE")
+	assert.Equal(t, "// leading comment\n= My Project\n\nBADGE\n\nDescription\n", got)
+
+	got = renderer.InsertBadge(":toc:\n= My Project\n\nDescription\n", "BADGE")
+	assert.Equal(t, ":toc:\n= My Project\n\nBADGE\n\nDescription\n", got)
+
+	// A header may consist of attribute entries without a title.
+	got = renderer.InsertBadge(":toc:\n\nDescription\n", "BADGE")
+	assert.Equal(t, ":toc:\n\nBADGE\n\nDescription\n", got)
+
+	// Block comments before the title are skipped when locating the header.
+	got = renderer.InsertBadge("////\n= Not a title\n////\n= My Project\n\nDescription\n", "BADGE")
+	assert.Equal(t, "////\n= Not a title\n////\n= My Project\n\nBADGE\n\nDescription\n", got)
+
 	got = renderer.InsertBadge("Just text\n", "BADGE")
 	assert.Equal(t, "BADGE\n\nJust text\n", got)
 }
