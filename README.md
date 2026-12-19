@@ -30,13 +30,13 @@ gobadge -filename=coverage.out
 
 ## Supported formats
 
-The format is detected from the target file extension unless overridden with `-format`.
+The format is detected from the target file extension unless overridden with `-format`. Unknown extensions default to Markdown.
 
 |Format       |Extensions                    |`-format` value|Badge syntax|
 |-------------|------------------------------|---------------|------------|
 |Markdown     |`.md`, `.markdown`, `.mdown`, `.mkdn`|`markdown`|`![label](url)`|
 |reStructuredText|`.rst`                    |`rst`          |`.. image:: url` directive|
-|AsciiDoc     |`.asciidoc`, `.adoc`, `.asc`  |`asciidoc`     |`image::url[label]`|
+|AsciiDoc     |`.asciidoc`, `.adoc`, `.asc`  |`asciidoc` (`adoc`, `asc`)|`image::url["label"]`|
 |Org          |`.org`                        |`org`          |`[[url.svg]]` image link|
 
 ## Breaking change: badge URL encoding
@@ -56,7 +56,7 @@ Badges created by older versions with a single dash in the label or value use th
 |color                         |          |Force a color for the badge|
 |target                        |README.md |Where to insert the badge|
 |link                          |          |Optional URL when you click the badge|
-|format                        |auto      |Markup format: auto, markdown, rst, asciidoc, org|
+|format                        |auto      |Markup format: auto, markdown, rst, asciidoc (adoc, asc), org|
 
 ## Examples
 ```
