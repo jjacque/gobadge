@@ -27,3 +27,19 @@ func TestMarkdownUpdateBadgeRequiresMatchingLabel(t *testing.T) {
 	assert.True(t, found)
 	assert.Equal(t, "## A Title\nNEW\n", got)
 }
+
+func TestMarkdownInsertBadge(t *testing.T) {
+	renderer := markdownRenderer{}
+
+	got := renderer.InsertBadge("# Title\n\nBody\n", "BADGE")
+	assert.Equal(t, "# Title\nBADGE\n\nBody\n", got)
+
+	got = renderer.InsertBadge("Title\n=====\nBody\n", "BADGE")
+	assert.Equal(t, "Title\n=====\nBADGE\nBody\n", got)
+
+	got = renderer.InsertBadge("Title\n---\nBody\n", "BADGE")
+	assert.Equal(t, "Title\n---\nBADGE\nBody\n", got)
+
+	got = renderer.InsertBadge("Just text\n", "BADGE")
+	assert.Equal(t, "BADGE\n\nJust text\n", got)
+}
