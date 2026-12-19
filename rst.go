@@ -16,13 +16,41 @@ func (rstRenderer) RenderBadge(b badge) string {
 }
 
 func (rstRenderer) UpdateBadge(content string, label string, renderedBadge string) (string, bool) {
-	re := regexp.MustCompile(`(?m)^\.\. image:: ` +
-		badgeURLPrefixRegexp(label) + `[^\s]+` +
+	re := regexp.MustCompile(`(?m)^\.\. image:: https://img\.shields\.io/badge/[^\s]+` +
 		`(?:[ \t]*\r?\n[ \t]+:[^\r\n]+)*`)
-	if re.MatchString(content) {
-		return re.ReplaceAllLiteralString(content, renderedBadge), true
+	matches := re.FindAllStringIndex(content, -1)
+	if len(matches) == 0 {
+		return content, false
 	}
-	return content, false
+
+	var out strings.Builder
+	last := 0
+	found := false
+	for _, loc := range matches {
+		block := content[loc[0]:loc[1]]
+		if !rstBlockHasAltLabel(block, label) {
+			continue
+		}
+		out.WriteString(content[last:loc[0]])
+		out.WriteString(renderedBadge)
+		last = loc[1]
+		found = true
+	}
+	if !found {
+		return content, false
+	}
+	out.WriteString(content[last:])
+	return out.String(), true
+}
+
+func rstBlockHasAltLabel(block string, label string) bool {
+	want := ":alt: " + label
+	for _, line := range strings.Split(block, "\n")[1:] {
+		if strings.TrimLeft(line, " \t") == want {
+			return true
+		}
+	}
+	return false
 }
 
 func (rstRenderer) InsertBadge(content string, renderedBadge string) string {

@@ -47,6 +47,15 @@ func TestRSTUpdateBadge(t *testing.T) {
 		".. image:: https://img.shields.io/badge/Coverage-80%25-brightgreen\n"+
 		"   :alt: Coverage\n\n"+
 		"Description\n", got)
+
+	// A badge with a longer label must not match.
+	content = "My Project\n==========\n\n" +
+		".. image:: https://img.shields.io/badge/Coverage-Integration-42.5%25-yellow\n" +
+		"   :alt: Coverage-Integration\n\n" +
+		"Description\n"
+	got, found = renderer.UpdateBadge(content, "Coverage", rendered)
+	assert.False(t, found)
+	assert.Equal(t, content, got)
 }
 
 func TestRSTGenerateBadge(t *testing.T) {

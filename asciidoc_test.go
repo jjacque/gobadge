@@ -45,7 +45,7 @@ func TestAsciiDocInsertBadge(t *testing.T) {
 func TestAsciiDocUpdateBadge(t *testing.T) {
 	renderer := asciidocRenderer{}
 	content := "= My Project\n\n" +
-		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[Coverage,link=https://example.com]\n\n" +
+		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[\"Coverage\",link=\"https://example.com\"]\n\n" +
 		"Description\n"
 	rendered := renderer.RenderBadge(newBadge("Coverage", "80%", "brightgreen", ""))
 
@@ -54,6 +54,14 @@ func TestAsciiDocUpdateBadge(t *testing.T) {
 	assert.Equal(t, "= My Project\n\n"+
 		"image::https://img.shields.io/badge/Coverage-80%25-brightgreen[\"Coverage\"]\n\n"+
 		"Description\n", got)
+
+	// A badge with a longer label must not match.
+	content = "= My Project\n\n" +
+		"image::https://img.shields.io/badge/Coverage-Integration-42.5%25-yellow[\"Coverage-Integration\"]\n\n" +
+		"Description\n"
+	got, found = renderer.UpdateBadge(content, "Coverage", rendered)
+	assert.False(t, found)
+	assert.Equal(t, content, got)
 }
 
 func TestAsciiDocGenerateBadge(t *testing.T) {
