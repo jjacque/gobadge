@@ -34,6 +34,12 @@ func TestOrgInsertBadge(t *testing.T) {
 	got = renderer.InsertBadge("#+title: My Project\nDescription\n", "BADGE")
 	assert.Equal(t, "#+title: My Project\n\nBADGE\n\nDescription\n", got)
 
+	got = renderer.InsertBadge("#+TITLE: My Project\n#+AUTHOR: Jane\n#+EMAIL: jane@example.com\n#+DATE: 2026-12-19\n\nDescription\n", "BADGE")
+	assert.Equal(t, "#+TITLE: My Project\n#+AUTHOR: Jane\n#+EMAIL: jane@example.com\n#+DATE: 2026-12-19\n\nBADGE\n\nDescription\n", got)
+
+	got = renderer.InsertBadge("# comment\n#+TITLE: My Project\n#+AUTHOR: Jane\n\nDescription\n", "BADGE")
+	assert.Equal(t, "# comment\n#+TITLE: My Project\n#+AUTHOR: Jane\n\nBADGE\n\nDescription\n", got)
+
 	got = renderer.InsertBadge("Just text\n", "BADGE")
 	assert.Equal(t, "BADGE\n\nJust text\n", got)
 }
