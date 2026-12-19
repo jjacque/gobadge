@@ -79,6 +79,32 @@ func TestAsciiDocUpdateBadge(t *testing.T) {
 	assert.Equal(t, content, got)
 }
 
+func TestAsciiDocUpdateBadgeUnquotedAndNamed(t *testing.T) {
+	renderer := asciidocRenderer{}
+	rendered := renderer.RenderBadge(newBadge("Coverage", "80%", "brightgreen", ""))
+
+	// Unquoted positional attribute.
+	content := "= My Project\n\n" +
+		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[Coverage]\n"
+	got, found := renderer.UpdateBadge(content, "Coverage", rendered)
+	assert.True(t, found)
+	assert.Equal(t, "= My Project\n\n"+rendered+"\n", got)
+
+	// Named alt attribute after another attribute.
+	content = "= My Project\n\n" +
+		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[link=\"https://example.com\",alt=Coverage]\n"
+	got, found = renderer.UpdateBadge(content, "Coverage", rendered)
+	assert.True(t, found)
+	assert.Equal(t, "= My Project\n\n"+rendered+"\n", got)
+
+	// Unquoted longer label must not match a shorter label.
+	content = "= My Project\n\n" +
+		"image::https://img.shields.io/badge/Coverage--Integration-42.5%25-yellow[Coverage-Integration]\n"
+	got, found = renderer.UpdateBadge(content, "Coverage", rendered)
+	assert.False(t, found)
+	assert.Equal(t, content, got)
+}
+
 func TestAsciiDocGenerateBadge(t *testing.T) {
 	target := "test.adoc"
 	createFile(target, "= My Project\n\nDescription\n")
