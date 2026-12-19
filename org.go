@@ -16,10 +16,10 @@ func (orgRenderer) RenderBadge(b badge) string {
 }
 
 func (orgRenderer) UpdateBadge(content string, label string, renderedBadge string) (string, bool) {
-	prefix := badgeURLPrefixRegexp(label)
+	badgeURL := badgeURLRegexp(label) + `\.svg`
 	badgeRegexes := []*regexp.Regexp{
-		regexp.MustCompile(`\[\[[^\]\s]+\]\[` + prefix + `[^-][^\]]*\.svg\]\]`),
-		regexp.MustCompile(`\[\[` + prefix + `[^-][^\]]*\.svg\]\]`),
+		regexp.MustCompile(`\[\[[^\]\s]+\]\[` + badgeURL + `\]\]`),
+		regexp.MustCompile(`\[\[` + badgeURL + `\]\]`),
 	}
 	for _, re := range badgeRegexes {
 		if re.MatchString(content) {

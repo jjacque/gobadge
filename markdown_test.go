@@ -26,6 +26,12 @@ func TestMarkdownUpdateBadgeRequiresMatchingLabel(t *testing.T) {
 	got, found = renderer.UpdateBadge(content, "Coverage", "NEW")
 	assert.True(t, found)
 	assert.Equal(t, "## A Title\nNEW\n", got)
+
+	// A value beginning with a literal dash is encoded with doubled dashes.
+	content = "## A Title\n![Coverage](https://img.shields.io/badge/Coverage---1-yellow)\n"
+	got, found = renderer.UpdateBadge(content, "Coverage", "NEW")
+	assert.True(t, found)
+	assert.Equal(t, "## A Title\nNEW\n", got)
 }
 
 func TestMarkdownInsertBadge(t *testing.T) {
