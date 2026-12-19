@@ -10,12 +10,18 @@ func TestAsciiDocRenderBadge(t *testing.T) {
 	renderer := asciidocRenderer{}
 	b := newBadge("Coverage", "42.5%", "yellow", "")
 	assert.Equal(t,
-		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[Coverage]",
+		`image::https://img.shields.io/badge/Coverage-42.5%25-yellow["Coverage"]`,
 		renderer.RenderBadge(b))
 
 	b = newBadge("Coverage", "42.5%", "yellow", "https://example.com")
 	assert.Equal(t,
-		"image::https://img.shields.io/badge/Coverage-42.5%25-yellow[Coverage,link=https://example.com]",
+		`image::https://img.shields.io/badge/Coverage-42.5%25-yellow["Coverage",link="https://example.com"]`,
+		renderer.RenderBadge(b))
+
+	// Commas and quotes must not split the attribute list.
+	b = newBadge("Go, Coverage", "42.5%", "yellow", `https://example.com/?q="a,b"`)
+	assert.Equal(t,
+		`image::https://img.shields.io/badge/Go%2C+Coverage-42.5%25-yellow["Go, Coverage",link="https://example.com/?q=\"a,b\""]`,
 		renderer.RenderBadge(b))
 }
 
@@ -42,7 +48,7 @@ func TestAsciiDocUpdateBadge(t *testing.T) {
 	got, found := renderer.UpdateBadge(content, "Coverage", rendered)
 	assert.True(t, found)
 	assert.Equal(t, "= My Project\n\n"+
-		"image::https://img.shields.io/badge/Coverage-80%25-brightgreen[Coverage]\n\n"+
+		"image::https://img.shields.io/badge/Coverage-80%25-brightgreen[\"Coverage\"]\n\n"+
 		"Description\n", got)
 }
 
@@ -53,7 +59,7 @@ func TestAsciiDocGenerateBadge(t *testing.T) {
 	assert.NoError(t, err)
 	validateFileContent(t, target,
 		"= My Project\n\n"+
-			"image::https://img.shields.io/badge/Coverage-75%25-brightgreen[Coverage]\n\n"+
+			"image::https://img.shields.io/badge/Coverage-75%25-brightgreen[\"Coverage\"]\n\n"+
 			"Description\n")
 	deleteFile(target)
 }
