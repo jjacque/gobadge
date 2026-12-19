@@ -25,6 +25,9 @@ func TestRSTInsertBadge(t *testing.T) {
 	got := renderer.InsertBadge("My Project\n==========\n\nDescription\n", "BADGE")
 	assert.Equal(t, "My Project\n==========\n\nBADGE\n\nDescription\n", got)
 
+	got = renderer.InsertBadge("==========\nMy Project\n==========\n\nDescription\n", "BADGE")
+	assert.Equal(t, "==========\nMy Project\n==========\n\nBADGE\n\nDescription\n", got)
+
 	got = renderer.InsertBadge("Just text\n", "BADGE")
 	assert.Equal(t, "BADGE\n\nJust text\n", got)
 }
